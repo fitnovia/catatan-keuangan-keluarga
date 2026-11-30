@@ -12,6 +12,7 @@
   --brand-fg: 255 255 255;
   --pos: 30 122 88;
   --neg: 185 64 54;
+  --warn: 170 104 14;
   --panel: 17 24 31;
   --panel-fg: 236 241 245;
   color-scheme: light;
@@ -28,6 +29,7 @@
     --brand-fg: 8 18 26;
     --pos: 92 189 146;
     --neg: 232 120 106;
+    --warn: 233 172 78;
     --panel: 24 32 40;
     --panel-fg: 236 241 245;
     color-scheme: dark;

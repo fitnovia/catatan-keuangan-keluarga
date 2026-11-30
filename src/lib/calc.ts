@@ -85,3 +85,56 @@ export function monthSummary(S: State, month: string) {
 export const nameOf = (o: Record<string, { name: string }>, k?: string) =>
   k && o[k] ? o[k].name : "?";
 
+
+/** Pengeluaran per hari untuk satu bulan (indeks 0 = tanggal 1). */
+export function dailyExpense(S: State, month: string): number[] {
+  const [y, m] = month.split("-").map(Number);
+  const days = new Date(y, m, 0).getDate();
+  const arr: number[] = Array(days).fill(0);
+  for (const k in S.tx) {
+    const t = S.tx[k];
+    if (t.t !== "out" || t.date.slice(0, 7) !== month || t.cat === "Koreksi" || t.cat === "Saldo awal") continue;
+    const d = +t.date.slice(8, 10);
+    if (d >= 1 && d <= days) arr[d - 1] += t.amt;
+  }
+  return arr;
+}
+
+/** Daftar n bulan terakhir (format YYYY-MM), berakhir di bulan `from`. */
+export function lastMonths(n: number, from: string): string[] {
+  const [y, m] = from.split("-").map(Number);
+  const out: string[] = [];
+  for (let i = n - 1; i >= 0; i--) {
+    const d = new Date(y, m - 1 - i, 1);
+    out.push(`${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`);
+  }
+  return out;
+}
+
+export type BudgetLevel = "ok" | "near" | "over";
+export interface BudgetRow {
+  name: string;
+  spent: number;
+  limit: number;
+  ratio: number;
+  level: BudgetLevel;
+  projected: number;
+  paceOver: boolean;
+}
+
+/** Status tiap kategori yang punya batas: aman (<80%), mendekati (>=80%), lewat (>100%), dan proyeksi akhir bulan. */
+export function budgetRows(
+  S: State, byCat: Record<string, number>, dayOfMonth: number, daysInMonth: number
+): BudgetRow[] {
+  const rows: BudgetRow[] = [];
+  for (const name in S.cfg.bud) {
+    const limit = +S.cfg.bud[name] || 0;
+    if (!limit) continue;
+    const spent = byCat[name] || 0;
+    const ratio = spent / limit;
+    const level: BudgetLevel = ratio > 1 ? "over" : ratio >= 0.8 ? "near" : "ok";
+    const projected = dayOfMonth > 0 ? (spent / dayOfMonth) * daysInMonth : spent;
+    rows.push({ name, spent, limit, ratio, level, projected, paceOver: level === "ok" && dayOfMonth >= 5 && projected > limit });
+  }
+  return rows;
+}

@@ -48,7 +48,7 @@ export default function RingkasanPage() {
                 <CommitMoneyInput
                   value={bud} placeholder="Batas" aria-label={`Batas ${name}`}
                   onCommit={(n) => set("cfg", { ...S.cfg, bud: { ...S.cfg.bud, [name]: n } })}
-                  className="!mt-0 max-w-[130px] text-right"
+                  className="!mt-0 text-right" wrapperClassName="w-[160px] shrink-0"
                 />
               </div>
               {bud > 0 && <ProgressBar ratio={spent / bud} over={spent > bud} />}

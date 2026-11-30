@@ -28,7 +28,7 @@ src/
   app/
     login/page.tsx            halaman masuk
     (app)/layout.tsx          pembungkus: StoreProvider + Shell (nav)
-    (app)/catat|saldo|ringkasan|hutang/page.tsx
+    (app)/dashboard|catat|saldo|ringkasan|hutang|panduan/page.tsx
   components/                 ui.tsx (komponen dasar), shell.tsx, tx-row.tsx
   providers/store-provider.tsx  sesi, data docs, realtime, set/del, toast
   lib/                        calc.ts (saldo, ringkasan), format.ts, csv.ts, types.ts, supabase.ts

@@ -16,6 +16,7 @@ const config: Config = {
         "brand-fg": v("brand-fg"),
         pos: v("pos"),
         neg: v("neg"),
+        warn: v("warn"),
         panel: v("panel"),
         "panel-fg": v("panel-fg"),
       },

@@ -32,7 +32,8 @@ export default function SaldoPage() {
   const [pn, setPn] = useState("");
   const [sa, setSa] = useState("");
   const [sp, setSp] = useState("");
-  const [sv, setSv] = useState("");
+  const [svm, setSvm] = useState("");
+  const [svg, setSvg] = useState("");
 
   useEffect(() => {
     if (!armed) return;
@@ -72,16 +73,18 @@ export default function SaldoPage() {
     const acc = S.acc[accId];
     if (!acc) return toast("Pilih akun dulu");
     if (acc.kind === "emas") {
-      const g = dec(sv);
+      const g = dec(svg);
       if (!g) return toast("Isi gramnya");
       set(uid("t"), { t: "gb", amt: 0, g, acc: "", to: accId, note: "Saldo awal", cat: "Saldo awal", date: today(), by: me, ts: Date.now() });
+      setSvg("");
     } else {
       const pkId = sp || pockets[0]?.[0];
-      const m = digits(sv);
+      const m = +svm;
       if (!m || !pkId) return toast("Isi kantong dan jumlahnya");
       set(uid("t"), { t: "in", amt: m, acc: accId, pk: pkId, note: "Saldo awal", cat: "Saldo awal", date: today(), by: me, ts: Date.now() });
+      setSvm("");
     }
-    setSv(""); toast("Saldo awal tersimpan");
+    toast("Saldo awal tersimpan");
   }
 
   return (
@@ -102,7 +105,7 @@ export default function SaldoPage() {
         </div>
       </section>
 
-      <SectionTitle>Akun (di mana uangnya)</SectionTitle>
+      <SectionTitle guide="akun-kantong">Akun (di mana uangnya)</SectionTitle>
       <Card>
         {B.length ? B.map(([k, x], i) => {
           const Icon = KIND_ICON[x.kind];
@@ -114,10 +117,10 @@ export default function SaldoPage() {
                 <p className={cx("font-display text-base font-semibold", a[k] < 0 && "text-neg")}>{rp(a[k])}</p>
                 <DeleteButton onConfirm={() => del(k)} />
               </div>
-              <div className="mt-2 flex gap-2">
+              <div className="mt-2 flex items-start gap-2">
                 <MoneyInput
                   value={ck[k] || ""} onChange={(v) => setCk((c) => ({ ...c, [k]: v }))}
-                  placeholder="Saldo asli saat ini" className="!mt-0 flex-1"
+                  placeholder="Saldo asli saat ini" className="!mt-0" wrapperClassName="flex-1"
                 />
                 <Button variant="outline" size="sm" className="!mt-0 whitespace-nowrap" onClick={() => checkBalance(k)}>
                   {armed === k ? "Koreksi" : "Cek saldo"}
@@ -145,7 +148,7 @@ export default function SaldoPage() {
         ))}
       </Card>
 
-      <SectionTitle>Kantong (untuk apa uangnya)</SectionTitle>
+      <SectionTitle guide="akun-kantong">Kantong (untuk apa uangnya)</SectionTitle>
       <Card>
         {pockets.length ? pockets.map(([k, x]) => (
           <div key={k} className="flex items-center gap-3 border-t border-line py-3 first:border-t-0 first:pt-0 last:pb-0">
@@ -188,7 +191,9 @@ export default function SaldoPage() {
           </p>
           <Select value={sa || all[0]?.id || ""} onChange={setSa} options={all} />
           <Select value={sp || pockets[0]?.[0] || ""} onChange={setSp} options={pockets.map(([id, x]) => ({ id, name: x.name }))} />
-          <input value={sv} onChange={(e) => setSv(e.target.value)} inputMode="decimal" placeholder="Jumlah (Rp, atau gram untuk emas)" className={inputCls} />
+          {S.acc[sa || all[0]?.id || ""]?.kind === "emas"
+            ? <input value={svg} onChange={(e) => setSvg(e.target.value)} inputMode="decimal" placeholder="Jumlah gram" className={inputCls} />
+            : <MoneyInput value={svm} onChange={setSvm} placeholder="Jumlah (Rp), boleh rumus: =1000000-300000" />}
           <Button size="sm" onClick={addInitial}>Simpan saldo awal</Button>
         </Card>
       )}

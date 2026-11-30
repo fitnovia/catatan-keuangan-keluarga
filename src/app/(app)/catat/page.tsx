@@ -129,6 +129,8 @@ export default function CatatPage() {
         <Card className="text-center">
           <Empty>Buat dulu akun dan kantong di tab Saldo.</Empty>
           <Link href="/saldo" className="text-sm font-semibold text-brand underline underline-offset-4">Buka Saldo</Link>
+          <span className="mx-2 text-muted">·</span>
+          <Link href="/panduan#mulai" className="text-sm font-semibold text-brand underline underline-offset-4">Baca panduan</Link>
         </Card>
       ) : missingGold ? (
         <Card><Empty>Tambahkan akun jenis Emas di tab Saldo dulu.</Empty></Card>

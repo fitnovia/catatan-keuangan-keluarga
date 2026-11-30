@@ -13,7 +13,7 @@ export default function LoginPage() {
   const [busy, setBusy] = useState(false);
 
   useEffect(() => {
-    sb.auth.getSession().then(({ data }) => { if (data.session) router.replace("/catat"); });
+    sb.auth.getSession().then(({ data }) => { if (data.session) router.replace("/dashboard"); });
   }, [router]);
 
   async function submit(e: FormEvent) {
@@ -23,7 +23,7 @@ export default function LoginPage() {
     setBusy(true); setErr("");
     const { error } = await sb.auth.signInWithPassword({ email: user + LOGIN_DOMAIN, password: p });
     if (error) { setErr("Username atau password salah."); setBusy(false); return; }
-    router.replace("/catat");
+    router.replace("/dashboard");
   }
 
   return (
