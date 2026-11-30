@@ -1,0 +1,47 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --bg: 242 244 246;
+  --surface: 255 255 255;
+  --ink: 16 24 32;
+  --muted: 98 110 123;
+  --line: 223 228 233;
+  --brand: 24 58 82;
+  --brand-fg: 255 255 255;
+  --pos: 30 122 88;
+  --neg: 185 64 54;
+  --panel: 17 24 31;
+  --panel-fg: 236 241 245;
+  color-scheme: light;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: 12 16 20;
+    --surface: 20 26 32;
+    --ink: 232 237 241;
+    --muted: 142 155 168;
+    --line: 38 47 56;
+    --brand: 104 170 196;
+    --brand-fg: 8 18 26;
+    --pos: 92 189 146;
+    --neg: 232 120 106;
+    --panel: 24 32 40;
+    --panel-fg: 236 241 245;
+    color-scheme: dark;
+  }
+}
+
+html { scroll-padding-top: env(safe-area-inset-top, 0px); }
+body {
+  background: rgb(var(--bg));
+  color: rgb(var(--ink));
+  -webkit-font-smoothing: antialiased;
+  font-variant-numeric: tabular-nums;
+}
+:focus-visible { outline: 2px solid rgb(var(--brand)); outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) {
+  * { transition: none !important; animation: none !important; }
+}
