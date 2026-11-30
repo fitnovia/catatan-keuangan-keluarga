@@ -1,0 +1,262 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Catatan Keuangan Keluarga</title>
+<style>
+:root{--bg:#faf5ec;--card:#fffdf8;--tx:#3a2f28;--mut:#8a7b6e;--ac:#c2653d;--acf:#fff;--sg:#5f8a63;--bd:#ebe0cf;--neg:#b4503a;--sh:0 2px 10px rgba(90,60,30,.07);color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1c1713;--card:#272019;--tx:#f1e8dc;--mut:#b3a392;--ac:#e08a5f;--acf:#2a1608;--sg:#8fb392;--bd:#3a3128;--neg:#e48a74;--sh:none;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#1c1713;--card:#272019;--tx:#f1e8dc;--mut:#b3a392;--ac:#e08a5f;--acf:#2a1608;--sg:#8fb392;--bd:#3a3128;--neg:#e48a74;--sh:none;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:540px;margin:0 auto;padding:18px 14px 104px}
+h1,h2,.hero b{font-family:"Iowan Old Style","Palatino Linotype",Georgia,serif}
+h1{font-size:22px;margin:0}h2{font-size:17px;margin:18px 2px 8px}
+.top{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:14px}
+.top small{max-width:150px;text-align:right}
+.hero{background:linear-gradient(135deg,var(--ac),#d99163);color:#fff;border-radius:20px;padding:18px;margin-bottom:14px;box-shadow:var(--sh)}
+.hero b{display:block;font-size:30px;margin:2px 0 8px}.hero small{color:rgba(255,255,255,.85)}
+.hero .two>div{background:rgba(255,255,255,.16);border-radius:12px;padding:8px 10px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:16px;padding:14px;margin-bottom:12px;box-shadow:var(--sh)}
+.seg{display:flex;gap:6px;margin-bottom:12px}
+.seg button{flex:1;padding:10px 4px;border:1px solid var(--bd);background:var(--card);color:var(--tx);border-radius:12px;font:inherit;font-weight:600;font-size:15px}
+.seg button.on{background:var(--ac);color:var(--acf);border-color:var(--ac)}
+input,select{width:100%;padding:12px;border:1px solid var(--bd);border-radius:12px;background:var(--bg);color:var(--tx);font:inherit;margin-top:6px}
+.big{font-size:32px;font-weight:700;text-align:center;padding:14px}
+label{display:block;font-size:13px;color:var(--mut);margin-top:12px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.chip{padding:7px 12px;border:1px solid var(--bd);border-radius:999px;background:var(--bg);color:var(--tx);font:inherit;font-size:14px}
+.chip.on{background:var(--sg);color:#fff;border-color:var(--sg)}
+.btn{width:100%;margin-top:16px;padding:14px;border:0;border-radius:14px;background:var(--ac);color:var(--acf);font:inherit;font-weight:700;font-size:17px}
+.btn.s{width:auto;margin:6px 0 0;padding:10px 16px;font-size:15px}
+.row{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--bd)}
+.row:first-child{border-top:0}
+.row>div:first-child{flex:1;min-width:0}
+.row b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+small{display:block;color:var(--mut);font-size:12.5px}
+.amt{font-weight:700;white-space:nowrap}.amt.in{color:var(--sg)}.amt.out,.amt.neg{color:var(--neg)}.amt.mv{color:var(--mut)}
+.x{border:0;background:none;color:var(--mut);font:inherit;font-size:13px;padding:6px}
+.bar{height:7px;background:var(--bd);border-radius:9px;overflow:hidden;margin-top:6px}
+.bar i{display:block;height:100%;background:var(--sg)}.bar i.o{background:var(--neg)}
+.two{display:flex;gap:8px}.two>*{flex:1}
+nav{position:fixed;left:0;right:0;bottom:0;display:flex;background:var(--card);border-top:1px solid var(--bd);padding-bottom:env(safe-area-inset-bottom,0px)}
+nav button{flex:1;border:0;background:none;color:var(--mut);padding:9px 2px;font:inherit;font-size:12px}
+nav button span{display:block;font-size:21px}nav button.on{color:var(--ac);font-weight:700}
+#toast{position:fixed;left:50%;bottom:92px;transform:translateX(-50%);background:var(--tx);color:var(--bg);padding:9px 16px;border-radius:999px;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none;max-width:90%;text-align:center}
+#toast.show{opacity:1}.empty{color:var(--mut);text-align:center;padding:14px 0}
+</style>
+</head>
+<body>
+<main>
+  <div class="top"><div><h1 id="hi">Catatan Keluarga</h1><small>Dicatat berdua, rapi bersama 🏡</small></div><small id="mode"></small></div>
+  <div id="view"><div class="empty">Memuat…</div></div>
+</main>
+<nav id="nav"></nav><div id="toast"></div>
+<script>
+const $=s=>document.querySelector(s);
+const fmt=n=>new Intl.NumberFormat('id-ID').format(Math.round(n));
+const gm=n=>new Intl.NumberFormat('id-ID',{maximumFractionDigits:3}).format(n);
+const rp=n=>(n<0?'−':'')+'Rp '+fmt(Math.abs(n));
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const money=el=>+((el&&el.value)||'').replace(/\D/g,'')||0;
+const dec=v=>parseFloat(String(v||'').replace(',','.'))||0;
+const today=()=>{const d=new Date();d.setMinutes(d.getMinutes()-d.getTimezoneOffset());return d.toISOString().slice(0,10)};
+const fd=s=>{const [y,m,d]=(s||'').split('-');return d?d+'/'+m+'/'+y.slice(2):'-'};
+const uid=p=>p+Date.now().toString(36)+Math.random().toString(36).slice(2,5);
+const CATS=[['Makan & belanja','🛒'],['Transport','🛵'],['Pulsa & kuota','📱'],['Jajan','🧋'],['Anak','🧸'],['Tagihan & cicilan','🏠'],['Keluarga','👪'],['Arisan & sosial','🤝'],['Kesehatan','💊'],['Lainnya','✨']];
+const SUGG=['Uang makan','Tabungan rumah','Uang anak','Uang risiko','Tabungan pribadi'];
+const TABS=[['catat','✏️','Catat'],['saldo','👛','Saldo'],['ringkas','📊','Ringkasan'],['hutang','🧾','Hutang']];
+const KIND={bank:'🏦',cash:'💵',emas:'🪙'};
+let S={acc:{},pk:{},tx:{},debt:{},cfg:{bud:{},price:0}},store,user=null,me='',NAMES={},lastIds='',tab='catat',mode='out',subM='a',subE='b',selCat=CATS[0][0],f='',t2='',pk='',armed='',first=true,setup=false;
+let month=today().slice(0,7),F={amt:'',g:'',note:'',date:today()};
+
+/* ---------- penyimpanan bersama (db), cadangan lokal ---------- */
+async function initStore(){
+  let db=null;
+  try{db=await claude.use('db');user=await claude.use('user');me=user?await user.id():''}catch(e){}
+  if(db&&me){
+    const col=db.collection('keluarga');
+    store={kind:'cloud',set:(k,v)=>col.doc(k).set(v).catch(()=>toast('Gagal menyimpan')),del:k=>col.doc(k).delete().catch(()=>{}),
+      watch:cb=>col.onSnapshot(q=>{const o={};q.docs.forEach(d=>o[d.id]=d.data());cb(o)},()=>cb({}))};
+  }else{
+    let L={},fn=null;try{L=JSON.parse(localStorage.getItem('ck_v2')||'{}')}catch(e){}
+    const sv=()=>{try{localStorage.setItem('ck_v2',JSON.stringify(L))}catch(e){}fn&&fn(L)};
+    store={kind:'local',set:(k,v)=>{L[k]=v;sv()},del:k=>{delete L[k];sv()},watch:cb=>{fn=cb;cb(L)}};
+  }
+  $('#mode').textContent=store.kind==='cloud'?'Tersimpan & dibagi berdua':'Mode lokal: tidak dibagi ke pasangan';
+}
+function apply(o){
+  S={acc:{},pk:{},tx:{},debt:{},cfg:{bud:{},price:0}};
+  for(const k in o){const v=o[k];
+    if(k==='cfg')S.cfg=Object.assign({bud:{},price:0},v);
+    else if(k[0]==='a')S.acc[k]=v;else if(k[0]==='p')S.pk[k]=v;else if(k[0]==='t')S.tx[k]=v;else if(k[0]==='d')S.debt[k]=v}
+  if(first){first=false;if(!Object.keys(S.acc).length||!Object.keys(S.pk).length){tab='saldo';setup=true}}
+  render();loadNames();
+}
+async function loadNames(){
+  if(!user)return;const ids=[...new Set([me,...Object.values(S.tx).map(t=>t.by)].filter(Boolean))];const key=ids.join();
+  if(key===lastIds)return;lastIds=key;
+  try{const ps=await user.profiles(ids);ids.forEach(i=>{if(ps[i]&&ps[i].name)NAMES[i]=ps[i].name.split(' ')[0]});render()}catch(e){}
+}
+const who=i=>NAMES[i]||'';
+
+/* ---------- hitungan ---------- */
+const srt=o=>Object.entries(o).sort((a,b)=>a[1].ts-b[1].ts);
+const accs=()=>srt(S.acc),pks=()=>srt(S.pk),bankA=()=>accs().filter(x=>x[1].kind!=='emas'),goldA=()=>accs().filter(x=>x[1].kind==='emas');
+function bal(){
+  const a={},p={};for(const k in S.acc)a[k]=0;for(const k in S.pk)p[k]=0;
+  const ad=(o,k,v)=>{if(k in o)o[k]+=v};
+  for(const k in S.tx){const t=S.tx[k],m=+t.amt||0,g=+t.g||0;
+    if(t.t==='in'){ad(a,t.acc,m);ad(p,t.pk,m)}
+    else if(t.t==='out'){ad(a,t.acc,-m);ad(p,t.pk,-m)}
+    else if(t.t==='tf'){ad(a,t.acc,-m);ad(a,t.to,m)}
+    else if(t.t==='mv'){ad(p,t.pk,-m);ad(p,t.to,m)}
+    else if(t.t==='gb'){ad(a,t.acc,-m);ad(a,t.to,g)}
+    else if(t.t==='gs'){ad(a,t.acc,-g);ad(a,t.to,m)}}
+  return {a,p};
+}
+const sortedTx=()=>Object.entries(S.tx).sort((a,b)=>b[1].date.localeCompare(a[1].date)||b[1].ts-a[1].ts);
+function freq(t){
+  const m={};for(const k in S.tx){const x=S.tx[k];if(x.t!==t||!x.note||x.cat==='Saldo awal'||x.cat==='Koreksi')continue;const n=x.note.toLowerCase();
+    if(!m[n])m[n]={n:x.note,c:0,last:x};m[n].c++;if(x.ts>m[n].last.ts)m[n].last=x}
+  return Object.values(m).sort((a,b)=>b.c-a.c).slice(0,6);
+}
+const opt=(L,sel,none)=>(none?`<option value=""${sel===''?' selected':''}>${none}</option>`:'')+L.map(([k,x])=>`<option value="${k}"${k===sel?' selected':''}>${esc(x.name)}</option>`).join('');
+const nm=(o,k)=>o[k]?o[k].name:'?';
+function txRow(id,t){
+  const e=CATS.find(c=>c[0]===t.cat);
+  let title,sub,sg='',cl=t.t;
+  if(t.t==='in'||t.t==='out'){title=t.note||t.cat||'Pemasukan';sub=nm(S.acc,t.acc)+(t.pk?' · '+nm(S.pk,t.pk):'')+(t.cat?' · '+(e?e[1]+' ':'')+t.cat:'');sg=t.t==='in'?'+':'−'}
+  else if(t.t==='tf'){title=t.note||'Pindah akun';sub=nm(S.acc,t.acc)+' → '+nm(S.acc,t.to);cl='mv'}
+  else if(t.t==='mv'){title=t.note||'Pindah kantong';sub=nm(S.pk,t.pk)+' → '+nm(S.pk,t.to);cl='mv'}
+  else{const b=t.t==='gb';title=(b?'Beli emas ':'Jual emas ')+gm(t.g)+' g';sub=b?(t.acc?nm(S.acc,t.acc)+' → ':'')+nm(S.acc,t.to):nm(S.acc,t.acc)+' → '+nm(S.acc,t.to);cl='mv'}
+  const w=who(t.by);
+  return `<div class="row"><div><b>${esc(title)}</b><small>${fd(t.date)} · ${esc(sub)}${w?' · '+esc(w):''}</small></div><div class="amt ${cl}">${sg}${t.amt?fmt(t.amt):''}</div><button class="x" data-act="del" data-k="${id}">${armed===id?'Hapus?':'✕'}</button></div>`;
+}
+
+/* ---------- tampilan ---------- */
+const V={};
+const MKL={out:['Dari akun','Untuk kantong'],in:['Masuk ke akun','Ke kantong'],mva:['Dari akun','Ke akun'],mvk:['Dari kantong','Ke kantong'],aub:['Dibayar dari akun (boleh kosong)','Disimpan di akun emas'],aus:['Emas dari akun','Hasil masuk ke akun']};
+const mkey=()=>mode==='mv'?'mv'+subM:mode==='au'?'au'+subE:mode;
+V.catat=()=>{
+  const mk=mkey(),B=bankA(),G=goldA(),P=pks();
+  const [L1,L2]={out:[B,P],in:[B,P],mva:[B,B],mvk:[P,P],aub:[B,G],aus:[G,B]}[mk];
+  const seg=[['out','Keluar'],['in','Masuk'],['mv','Pindah'],['au','Emas']].map(([k,l])=>`<button class="${mode===k?'on':''}" data-act="mode" data-v="${k}">${l}</button>`).join('');
+  const subs=mode==='mv'?[['a','Antar akun (tarik tunai, transfer)'],['k','Antar kantong']].map(([k,l])=>`<button class="chip ${subM===k?'on':''}" data-act="subM" data-v="${k}">${l}</button>`).join(''):mode==='au'?[['b','Beli emas'],['s','Jual emas']].map(([k,l])=>`<button class="chip ${subE===k?'on':''}" data-act="subE" data-v="${k}">${l}</button>`).join(''):'';
+  let body;
+  if(!B.length||!P.length)body='<div class="card empty">Buat dulu akun dan kantong di tab Saldo 🙂</div>';
+  else if(!L1.length||!L2.length)body='<div class="card empty">Tambahkan akun jenis Emas di tab Saldo dulu.</div>';
+  else{
+    if(!(f===''&&mk==='aub')&&!L1.some(x=>x[0]===f))f=L1[0][0];
+    if(!L2.some(x=>x[0]===t2)||(L1===L2&&t2===f))t2=(L2.find(x=>x[0]!==f||L1!==L2)||L2[0])[0];
+    if(!P.some(x=>x[0]===pk))pk=P[0][0];
+    const em=mode==='au',fr=mode==='out'||mode==='in'?freq(mode):[];
+    body=`<div class="card">
+    ${em?`<label>Berat emas (gram)</label><input id="g" inputmode="decimal" placeholder="0,0" value="${esc(F.g)}"><label>${subE==='b'?'Harga beli total (Rp)':'Hasil jual total (Rp)'}</label>`:''}
+    <input class="${em?'':'big'}" id="amt" data-money inputmode="numeric" placeholder="0" value="${F.amt?fmt(+F.amt):''}" autocomplete="off">
+    ${mode==='out'?`<label>Kategori</label><div class="chips">${CATS.map(c=>`<button class="chip ${c[0]===selCat?'on':''}" data-act="cat" data-v="${esc(c[0])}">${c[1]} ${esc(c[0])}</button>`).join('')}</div>`:''}
+    <label>${MKL[mk][0]}</label><select id="f">${opt(L1,f,mk==='aub'?'Tidak dipotong dari akun':'')}</select>
+    <label>${MKL[mk][1]}</label>${mode==='out'||mode==='in'?`<select id="pk">${opt(P,pk)}</select>`:`<select id="t2">${opt(L2,t2)}</select>`}
+    <label>Catatan (boleh kosong)</label><input id="note" value="${esc(F.note)}" placeholder="mis. grab, jajan, kuota" autocomplete="off">
+    ${fr.length?`<div class="chips">${fr.map((x,i)=>`<button class="chip" data-act="chip" data-i="${i}">${esc(x.n)}</button>`).join('')}</div>`:''}
+    <label>Tanggal</label><input type="date" id="date" value="${F.date}"><button class="btn" data-act="save">Simpan</button></div>`;
+  }
+  return `<div class="seg">${seg}</div>${subs?`<div class="chips" style="margin:0 0 12px">${subs}</div>`:''}${body}<h2>Terakhir dicatat</h2><div class="card">${sortedTx().slice(0,6).map(([k,t])=>txRow(k,t)).join('')||'<div class="empty">Belum ada catatan.</div>'}</div>`;
+};
+V.saldo=()=>{
+  const {a,p}=bal(),pr=+S.cfg.price||0,B=bankA(),G=goldA();
+  const uang=B.reduce((s,[k])=>s+a[k],0),gram=G.reduce((s,[k])=>s+a[k],0);
+  const all=accs();
+  return `<div class="hero"><small>Total uang di rekening &amp; cash</small><b>${rp(uang)}</b><div class="two"><div><small>Emas</small><strong>${gm(gram)} g</strong></div><div><small>Nilai emas sekarang</small><strong>${pr?rp(gram*pr):'isi harga/gram'}</strong></div></div></div>
+  <h2>Akun (di mana uangnya)</h2><div class="card">${B.map(([k,x])=>`<div class="row" style="display:block"><div class="two" style="align-items:center"><div><b>${KIND[x.kind]||''} ${esc(x.name)}</b></div><div class="amt ${a[k]<0?'neg':''}" style="text-align:right">${rp(a[k])}</div><button class="x" style="flex:0" data-act="del" data-k="${k}">${armed===k?'Hapus?':'✕'}</button></div>
+    <div class="two"><input id="ck_${k}" data-money inputmode="numeric" placeholder="Saldo asli saat ini"><button class="btn s" style="flex:0;white-space:nowrap" data-act="ck" data-k="${k}">Cek saldo</button></div></div>`).join('')||'<div class="empty">Belum ada akun.</div>'}</div>
+  <h2>Emas</h2><div class="card"><label style="margin:0">Harga emas per gram (Rp), update kapan saja</label><input id="price" data-money inputmode="numeric" value="${pr?fmt(pr):''}" placeholder="0">
+    ${G.map(([k,x])=>`<div class="row"><div><b>🪙 ${esc(x.name)}</b><small>${pr?'≈ '+rp(a[k]*pr):''}</small></div><div class="amt">${gm(a[k])} g</div><button class="x" data-act="del" data-k="${k}">${armed===k?'Hapus?':'✕'}</button></div>`).join('')}</div>
+  <h2>Kantong (untuk apa uangnya)</h2><div class="card">${pks().map(([k,x])=>`<div class="row"><div><b>${esc(x.name)}</b></div><div class="amt ${p[k]<0?'neg':''}">${rp(p[k])}</div><button class="x" data-act="del" data-k="${k}">${armed===k?'Hapus?':'✕'}</button></div>`).join('')||'<div class="empty">Belum ada kantong.</div>'}</div>
+  <button class="chip" style="width:100%;padding:12px" data-act="setup">${setup?'Tutup pengaturan':'＋ Atur akun, kantong &amp; saldo awal'}</button>
+  ${setup?`<div class="card" style="margin-top:12px"><h2 style="margin-top:0">1. Tambah akun</h2><input id="an" placeholder="mis. BCA, Cash, Tabungan emas"><select id="ak"><option value="bank">🏦 Rekening bank</option><option value="cash">💵 Cash</option><option value="emas">🪙 Emas</option></select><button class="btn s" data-act="addacc">Tambah akun</button>
+    <h2>2. Tambah kantong</h2><div class="chips" style="margin:0 0 8px">${SUGG.map(s=>`<button class="chip" data-act="sugg" data-v="${esc(s)}">${esc(s)}</button>`).join('')}</div><input id="pn" placeholder="Nama kantong"><button class="btn s" data-act="addpk">Tambah kantong</button>
+    <h2>3. Saldo awal</h2><small>Contoh: Uang makan di BCA 500.000, lalu di Cash 200.000 (dua kali isi). Untuk akun emas isi gram.</small>
+    <select id="sa">${opt(all,'')}</select><select id="sp">${opt(pks(),'')}</select><input id="sv" inputmode="decimal" placeholder="Jumlah (Rp, atau gram untuk emas)"><button class="btn s" data-act="addinit">Simpan saldo awal</button></div>`:''}`;
+};
+V.ringkas=()=>{
+  let inn=0,out=0;const by={},sk=c=>c==='Koreksi'||c==='Saldo awal';
+  for(const k in S.tx){const t=S.tx[k];if(t.date.slice(0,7)!==month||sk(t.cat))continue;if(t.t==='in')inn+=t.amt;else if(t.t==='out'){out+=t.amt;by[t.cat]=(by[t.cat]||0)+t.amt}}
+  const rows=CATS.map(([c,e],i)=>{const s=by[c]||0,bg=+S.cfg.bud[c]||0;
+    return `<div style="padding:10px 0;border-top:1px solid var(--bd)"><div class="two" style="align-items:center"><div><b>${e} ${esc(c)}</b><small>${rp(s)}${bg?' dari '+fmt(bg):''}</small></div><input data-bud="${i}" data-money inputmode="numeric" placeholder="Batas" value="${bg?fmt(bg):''}" style="margin:0;max-width:130px"></div>${bg?`<div class="bar"><i class="${s>bg?'o':''}" style="width:${Math.min(100,s/bg*100)}%"></i></div>`:''}</div>`}).join('');
+  return `<div class="card"><input type="month" id="mon" value="${month}" style="margin:0 0 10px"><div class="two"><div><small>Masuk</small><b class="amt in">${rp(inn)}</b></div><div><small>Keluar</small><b class="amt out">${rp(out)}</b></div><div><small>Selisih</small><b>${rp(inn-out)}</b></div></div></div>
+  <div class="card"><h2 style="margin-top:0">Per kategori</h2><small>Isi kolom batas untuk anggaran bulanan.</small>${rows}</div>
+  <div class="card"><h2 style="margin-top:0">Transaksi bulan ini</h2>${sortedTx().filter(([k,t])=>t.date.slice(0,7)===month).map(([k,t])=>txRow(k,t)).join('')||'<div class="empty">Kosong.</div>'}</div><button class="btn" data-act="exp">Unduh CSV</button>`;
+};
+V.hutang=()=>{
+  const D=srt(S.debt);
+  return `${D.map(([k,d])=>`<div class="card"><div class="row" style="border:0;padding:0"><div><b>${esc(d.name)}</b><small>Sisa ${rp(d.total-d.paid)} dari ${rp(d.total)}</small></div><button class="x" data-act="del" data-k="${k}">${armed===k?'Hapus?':'✕'}</button></div><div class="bar"><i style="width:${d.total?Math.min(100,d.paid/d.total*100):0}%"></i></div>
+    <input id="pay_${k}" data-money inputmode="numeric" placeholder="Jumlah bayar"><div class="two"><select id="pf_${k}"><option value="">Akun: tidak dicatat</option>${opt(bankA(),'')}</select><select id="pq_${k}">${opt(pks(),'')}</select></div><button class="btn s" data-act="pay" data-k="${k}">Bayar</button></div>`).join('')||'<div class="card empty">Belum ada hutang tercatat.</div>'}
+  <div class="card"><h2 style="margin-top:0">Tambah hutang</h2><input id="dn" placeholder="Nama, mis. Koperasi"><input id="dt" data-money inputmode="numeric" placeholder="Total"><input id="dp" data-money inputmode="numeric" placeholder="Sudah terbayar"><button class="btn" data-act="addd">Tambah</button></div>`;
+};
+function render(){
+  const n=NAMES[me];$('#hi').textContent=n?'Halo, '+n+' 👋':'Catatan Keluarga';
+  $('#nav').innerHTML=TABS.map(([k,i,l])=>`<button class="${tab===k?'on':''}" data-act="tab" data-v="${k}"><span>${i}</span>${l}</button>`).join('');
+  $('#view').innerHTML=V[tab]();
+}
+let tt;function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('show');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('show'),2600)}
+
+/* ---------- aksi ---------- */
+const base=()=>({date:F.date||today(),note:F.note.trim(),by:me,ts:Date.now()});
+const A={
+  tab:b=>{tab=b.dataset.v;armed='';render()},
+  mode:b=>{mode=b.dataset.v;render()},subM:b=>{subM=b.dataset.v;render()},subE:b=>{subE=b.dataset.v;render()},
+  cat:b=>{selCat=b.dataset.v;render()},setup:()=>{setup=!setup;render()},
+  chip:b=>{const x=freq(mode)[+b.dataset.i];if(!x)return;F.note=x.n;if(mode==='out'&&x.last.cat)selCat=x.last.cat;if(!F.amt)F.amt=String(x.last.amt);if(S.acc[x.last.acc])f=x.last.acc;if(S.pk[x.last.pk])pk=x.last.pk;render()},
+  save:()=>{
+    const mk=mkey(),amt=+F.amt,g=dec(F.g);let t;
+    if(mk==='out'||mk==='in'){if(!amt)return toast('Isi jumlahnya dulu');t=Object.assign(base(),{t:mode,amt,acc:f,pk,cat:mode==='out'?selCat:'Pemasukan'})}
+    else if(mk==='mva'||mk==='mvk'){if(!amt)return toast('Isi jumlahnya dulu');if(f===t2)return toast('Pilih tujuan yang berbeda');t=Object.assign(base(),{t:mk==='mva'?'tf':'mv',amt,[mk==='mva'?'acc':'pk']:f,to:t2})}
+    else{if(!g)return toast('Isi berat emas (gram)');t=Object.assign(base(),{t:mk==='aub'?'gb':'gs',amt,g,acc:f,to:t2})}
+    store.set(uid('t'),t);F.amt='';F.g='';F.note='';toast('Tersimpan ✓');render();
+  },
+  del:b=>{const k=b.dataset.k;if(armed===k){store.del(k);armed=''}else{armed=k;setTimeout(()=>{if(armed===k){armed='';render()}},3000)}render()},
+  sugg:b=>{$('#pn').value=b.dataset.v},
+  addacc:()=>{const n=$('#an').value.trim();if(!n)return toast('Isi nama akun');store.set(uid('a'),{name:n,kind:$('#ak').value,ts:Date.now()});toast('Akun ditambah ✓')},
+  addpk:()=>{const n=$('#pn').value.trim();if(!n)return toast('Isi nama kantong');store.set(uid('p'),{name:n,ts:Date.now()});toast('Kantong ditambah ✓')},
+  addinit:()=>{const a=$('#sa').value,p=$('#sp').value,v=$('#sv').value,x=S.acc[a];if(!x)return toast('Pilih akun dulu');
+    if(x.kind==='emas'){const g=dec(v);if(!g)return toast('Isi gramnya');store.set(uid('t'),{t:'gb',amt:0,g,acc:'',to:a,note:'Saldo awal',cat:'Saldo awal',date:today(),by:me,ts:Date.now()})}
+    else{const m=+String(v).replace(/\D/g,'');if(!m||!p)return toast('Isi kantong dan jumlahnya');store.set(uid('t'),{t:'in',amt:m,acc:a,pk:p,note:'Saldo awal',cat:'Saldo awal',date:today(),by:me,ts:Date.now()})}
+    toast('Saldo awal tersimpan ✓')},
+  ck:b=>{const k=b.dataset.k,inp=$('#ck_'+k);if(!inp.value)return toast('Ketik saldo aslinya dulu');
+    const d=money(inp)-bal().a[k];if(!d){armed='';return toast('Pas, tidak ada selisih ✓')}
+    if(armed==='ck'+k){store.set(uid('t'),Object.assign(base(),{t:d>0?'in':'out',amt:Math.abs(d),acc:k,pk:'',cat:'Koreksi',note:'Koreksi saldo'}));armed='';toast('Saldo dikoreksi ✓')}
+    else{armed='ck'+k;toast('Selisih '+rp(d)+'. Tap Cek saldo lagi untuk mengoreksi');setTimeout(()=>{if(armed==='ck'+k)armed=''},5000)}},
+  addd:()=>{const n=$('#dn').value.trim(),t=money($('#dt'));if(!n||!t)return toast('Isi nama dan total');store.set(uid('d'),{name:n,total:t,paid:money($('#dp')),ts:Date.now()})},
+  pay:b=>{const k=b.dataset.k,d=S.debt[k],amt=money($('#pay_'+k)),from=$('#pf_'+k).value;if(!amt)return toast('Isi jumlah bayar');
+    store.set(k,Object.assign({},d,{paid:d.paid+amt}));
+    if(from)store.set(uid('t'),Object.assign(base(),{t:'out',amt,acc:from,pk:$('#pq_'+k).value,cat:'Tagihan & cicilan',note:'Bayar '+d.name,date:today()}));toast('Pembayaran dicatat ✓')},
+  exp:async()=>{
+    const q=v=>'"'+String(v==null?'':v).replace(/"/g,'""')+'"';
+    const rows=[['tanggal','tipe','rupiah','gram','akun','tujuan/akun2','kantong','kategori','catatan','oleh'].map(q).join(',')];
+    sortedTx().forEach(([k,t])=>rows.push([t.date,t.t,t.amt,t.g,nm(S.acc,t.acc),S.acc[t.to]?S.acc[t.to].name:S.pk[t.to]?S.pk[t.to].name:'',S.pk[t.pk]?S.pk[t.pk].name:'',t.cat,t.note,who(t.by)].map(q).join(',')));
+    try{const d=await claude.use('downloads');if(!d)throw 0;await d.save({filename:'catatan-keuangan.csv',data:rows.join('\n')})}catch(e){toast('Unduhan belum tersedia di sini')}
+  }
+};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(b&&A[b.dataset.act])A[b.dataset.act](b)});
+document.addEventListener('input',e=>{
+  const t=e.target;
+  if(t.hasAttribute('data-money')){const d=t.value.replace(/\D/g,'');t.value=d?fmt(+d):''}
+  if(t.id==='amt')F.amt=t.value.replace(/\D/g,'');
+  if(t.id==='g')F.g=t.value;if(t.id==='note')F.note=t.value;if(t.id==='date')F.date=t.value;
+});
+document.addEventListener('change',e=>{
+  const t=e.target;
+  if(t.id==='f'){f=t.value;render()}if(t.id==='t2')t2=t.value;if(t.id==='pk')pk=t.value;
+  if(t.id==='mon'&&t.value){month=t.value;render()}
+  if(t.id==='price')store.set('cfg',Object.assign({},S.cfg,{price:money(t)}));
+  if(t.dataset.bud!==undefined)store.set('cfg',Object.assign({},S.cfg,{bud:Object.assign({},S.cfg.bud,{[CATS[+t.dataset.bud][0]]:money(t)})}));
+  if(t.id==='note'&&mode==='out'){const m=freq('out').find(x=>x.n.toLowerCase()===t.value.trim().toLowerCase());if(m&&m.last.cat){selCat=m.last.cat;render()}}
+});
+render();
+initStore().then(()=>store.watch(apply));
+</script>
+</body>
+</html>
