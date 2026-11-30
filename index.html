@@ -74,7 +74,7 @@ let S={acc:{},pk:{},tx:{},debt:{},cfg:{bud:{},price:0}},store,user=null,me='',NA
 let month=today().slice(0,7),F={amt:'',g:'',note:'',date:today()};
 
 /* ---------- Supabase: login username + password, data bersama ---------- */
-const SB_URL='=https://wpxjvmoarrtetejmfovi.supabase.co', SB_KEY='sb_publishable_B2JRQhLIigDTwbupxle87w_2DTtF-5d', DOMAIN='@keluarga.app';
+const SB_URL='https://wpxjvmoarrtetejmfovi.supabase.co', SB_KEY='sb_publishable_B2JRQhLIigDTwbupxle87w_2DTtF-5d', DOMAIN='@keluarga.app';
 const sb=supabase.createClient(SB_URL,SB_KEY);
 const cap=x=>x?x[0].toUpperCase()+x.slice(1):'';
 function showLogin(){return new Promise(res=>{
