@@ -24,28 +24,36 @@ export const sorted = <T extends { ts: number }>(o: Record<string, T>): [string,
 export const bankAccounts = (S: State) => sorted(S.acc).filter(([, x]) => x.kind !== "emas");
 export const goldAccounts = (S: State) => sorted(S.acc).filter(([, x]) => x.kind === "emas");
 
+export const cellKey = (pk: string, acc: string) => `${pk}|${acc}`;
+
+/** a = total per akun, p = total per kantong, cell = isi tiap pasangan kantong x akun. */
 export function balances(S: State) {
   const a: Record<string, number> = {};
   const p: Record<string, number> = {};
+  const cell: Record<string, number> = {};
   for (const k in S.acc) a[k] = 0;
   for (const k in S.pk) p[k] = 0;
   const add = (o: Record<string, number>, k: string | undefined, v: number) => {
     if (k !== undefined && k in o) o[k] += v;
+  };
+  const c = (pk: string | undefined, acc: string | undefined, v: number) => {
+    if (pk && acc && pk in p && acc in a) cell[cellKey(pk, acc)] = (cell[cellKey(pk, acc)] || 0) + v;
   };
   for (const k in S.tx) {
     const t = S.tx[k];
     const m = +t.amt || 0;
     const g = +(t.g || 0);
     switch (t.t) {
-      case "in": add(a, t.acc, m); add(p, t.pk, m); break;
-      case "out": add(a, t.acc, -m); add(p, t.pk, -m); break;
+      case "in": add(a, t.acc, m); add(p, t.pk, m); c(t.pk, t.acc, m); break;
+      case "out": add(a, t.acc, -m); add(p, t.pk, -m); c(t.pk, t.acc, -m); break;
+      case "mv2": add(a, t.acc, -m); add(a, t.to, m); add(p, t.pk, -m); add(p, t.tp, m); c(t.pk, t.acc, -m); c(t.tp, t.to, m); break;
       case "tf": add(a, t.acc, -m); add(a, t.to, m); break;
       case "mv": add(p, t.pk, -m); add(p, t.to, m); break;
       case "gb": add(a, t.acc, -m); add(a, t.to, g); break;
       case "gs": add(a, t.acc, -g); add(a, t.to, m); break;
     }
   }
-  return { a, p };
+  return { a, p, cell };
 }
 
 export const sortedTx = (S: State): [string, Tx][] =>
@@ -58,7 +66,7 @@ export function frequentNotes(S: State, type: "in" | "out") {
   const m: Record<string, { n: string; c: number; last: Tx }> = {};
   for (const k in S.tx) {
     const x = S.tx[k];
-    if (x.t !== type || !x.note || x.cat === "Saldo awal" || x.cat === "Koreksi") continue;
+    if (x.t !== type || !x.note || x.note.startsWith("Atur ") || x.cat === "Saldo awal" || x.cat === "Koreksi") continue;
     const key = x.note.toLowerCase();
     if (!m[key]) m[key] = { n: x.note, c: 0, last: x };
     m[key].c++;
@@ -67,74 +75,6 @@ export function frequentNotes(S: State, type: "in" | "out") {
   return Object.values(m).sort((a, b) => b.c - a.c).slice(0, 6);
 }
 
-export function monthSummary(S: State, month: string) {
-  let income = 0, expense = 0;
-  const byCat: Record<string, number> = {};
-  for (const k in S.tx) {
-    const t = S.tx[k];
-    if (t.date.slice(0, 7) !== month || t.cat === "Koreksi" || t.cat === "Saldo awal") continue;
-    if (t.t === "in") income += t.amt;
-    else if (t.t === "out") {
-      expense += t.amt;
-      byCat[t.cat || "Lainnya"] = (byCat[t.cat || "Lainnya"] || 0) + t.amt;
-    }
-  }
-  return { income, expense, byCat };
-}
-
 export const nameOf = (o: Record<string, { name: string }>, k?: string) =>
   k && o[k] ? o[k].name : "?";
 
-
-/** Pengeluaran per hari untuk satu bulan (indeks 0 = tanggal 1). */
-export function dailyExpense(S: State, month: string): number[] {
-  const [y, m] = month.split("-").map(Number);
-  const days = new Date(y, m, 0).getDate();
-  const arr: number[] = Array(days).fill(0);
-  for (const k in S.tx) {
-    const t = S.tx[k];
-    if (t.t !== "out" || t.date.slice(0, 7) !== month || t.cat === "Koreksi" || t.cat === "Saldo awal") continue;
-    const d = +t.date.slice(8, 10);
-    if (d >= 1 && d <= days) arr[d - 1] += t.amt;
-  }
-  return arr;
-}
-
-/** Daftar n bulan terakhir (format YYYY-MM), berakhir di bulan `from`. */
-export function lastMonths(n: number, from: string): string[] {
-  const [y, m] = from.split("-").map(Number);
-  const out: string[] = [];
-  for (let i = n - 1; i >= 0; i--) {
-    const d = new Date(y, m - 1 - i, 1);
-    out.push(`${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`);
-  }
-  return out;
-}
-
-export type BudgetLevel = "ok" | "near" | "over";
-export interface BudgetRow {
-  name: string;
-  spent: number;
-  limit: number;
-  ratio: number;
-  level: BudgetLevel;
-  projected: number;
-  paceOver: boolean;
-}
-
-/** Status tiap kategori yang punya batas: aman (<80%), mendekati (>=80%), lewat (>100%), dan proyeksi akhir bulan. */
-export function budgetRows(
-  S: State, byCat: Record<string, number>, dayOfMonth: number, daysInMonth: number
-): BudgetRow[] {
-  const rows: BudgetRow[] = [];
-  for (const name in S.cfg.bud) {
-    const limit = +S.cfg.bud[name] || 0;
-    if (!limit) continue;
-    const spent = byCat[name] || 0;
-    const ratio = spent / limit;
-    const level: BudgetLevel = ratio > 1 ? "over" : ratio >= 0.8 ? "near" : "ok";
-    const projected = dayOfMonth > 0 ? (spent / dayOfMonth) * daysInMonth : spent;
-    rows.push({ name, spent, limit, ratio, level, projected, paceOver: level === "ok" && dayOfMonth >= 5 && projected > limit });
-  }
-  return rows;
-}

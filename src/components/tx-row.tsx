@@ -10,9 +10,12 @@ export function TxRow({ id, t, S, onDelete }: { id: string; t: Tx; S: State; onD
 
   if (t.t === "in" || t.t === "out") {
     title = t.note || t.cat || "Pemasukan";
-    sub = [nameOf(S.acc, t.acc), t.pk ? nameOf(S.pk, t.pk) : "", t.cat].filter(Boolean).join(" · ");
+    sub = [t.pk ? nameOf(S.pk, t.pk) : "", nameOf(S.acc, t.acc)].filter(Boolean).join(" · ");
     sign = t.t === "in" ? "+" : "−";
     tone = t.t === "in" ? "text-pos" : "text-neg";
+  } else if (t.t === "mv2") {
+    title = t.note || "Pindah";
+    sub = `${nameOf(S.pk, t.pk)} · ${nameOf(S.acc, t.acc)} → ${nameOf(S.pk, t.tp)} · ${nameOf(S.acc, t.to)}`;
   } else if (t.t === "tf") {
     title = t.note || "Pindah akun";
     sub = `${nameOf(S.acc, t.acc)} → ${nameOf(S.acc, t.to)}`;

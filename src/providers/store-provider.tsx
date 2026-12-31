@@ -117,7 +117,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       <div
         role="status"
         aria-live="polite"
-        className={`pointer-events-none fixed bottom-24 left-1/2 z-50 max-w-[90%] -translate-x-1/2 rounded-md bg-ink px-4 py-2.5 text-sm font-medium text-bg transition-opacity md:bottom-8 ${msg ? "opacity-100" : "opacity-0"}`}
+        className={`pointer-events-none fixed bottom-28 left-1/2 z-50 max-w-[90%] -translate-x-1/2 rounded-md bg-ink px-4 py-2.5 text-sm font-medium text-bg transition-opacity md:bottom-8 ${msg ? "opacity-100" : "opacity-0"}`}
       >
         {msg}
       </div>

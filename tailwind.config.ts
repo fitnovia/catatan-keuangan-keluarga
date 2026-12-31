@@ -20,6 +20,7 @@ const config: Config = {
         panel: v("panel"),
         "panel-fg": v("panel-fg"),
       },
+      boxShadow: { soft: "0 6px 18px rgb(var(--brand) / 0.12)" },
       fontFamily: {
         sans: ["var(--font-sans)", "system-ui", "sans-serif"],
         display: ["var(--font-display)", "system-ui", "sans-serif"],

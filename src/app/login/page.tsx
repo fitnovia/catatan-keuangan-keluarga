@@ -13,7 +13,7 @@ export default function LoginPage() {
   const [busy, setBusy] = useState(false);
 
   useEffect(() => {
-    sb.auth.getSession().then(({ data }) => { if (data.session) router.replace("/dashboard"); });
+    sb.auth.getSession().then(({ data }) => { if (data.session) router.replace("/catat"); });
   }, [router]);
 
   async function submit(e: FormEvent) {
@@ -23,13 +23,13 @@ export default function LoginPage() {
     setBusy(true); setErr("");
     const { error } = await sb.auth.signInWithPassword({ email: user + LOGIN_DOMAIN, password: p });
     if (error) { setErr("Username atau password salah."); setBusy(false); return; }
-    router.replace("/dashboard");
+    router.replace("/catat");
   }
 
   return (
     <div className="flex min-h-dvh items-center justify-center px-5 py-10">
       <div className="w-full max-w-sm">
-        <h1 className="font-display text-3xl font-bold tracking-tight text-ink">Keuangan Keluarga</h1>
+        <h1 className="font-display text-3xl font-bold tracking-tight text-ink">Dompet Keluarga 🌷</h1>
         <p className="mb-6 mt-1 text-muted">Masuk untuk melihat catatan bersama.</p>
         <Card>
           <form onSubmit={submit}>

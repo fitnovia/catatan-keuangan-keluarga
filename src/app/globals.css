@@ -3,42 +3,24 @@
 @tailwind utilities;
 
 :root {
-  --bg: 242 244 246;
-  --surface: 255 255 255;
-  --ink: 16 24 32;
-  --muted: 98 110 123;
-  --line: 223 228 233;
-  --brand: 24 58 82;
-  --brand-fg: 255 255 255;
-  --pos: 30 122 88;
-  --neg: 185 64 54;
-  --warn: 170 104 14;
-  --panel: 17 24 31;
-  --panel-fg: 236 241 245;
+  --bg: 255 245 242; --surface: 255 255 255; --ink: 91 63 74; --muted: 133 103 116; --line: 247 225 232;
+  --brand: 203 76 120; --brand-fg: 255 255 255; --pos: 61 130 94; --neg: 192 70 62; --warn: 170 104 14;
+  --panel: 250 222 235; --panel-fg: 91 63 74;
   color-scheme: light;
 }
-
 @media (prefers-color-scheme: dark) {
   :root {
-    --bg: 12 16 20;
-    --surface: 20 26 32;
-    --ink: 232 237 241;
-    --muted: 142 155 168;
-    --line: 38 47 56;
-    --brand: 104 170 196;
-    --brand-fg: 8 18 26;
-    --pos: 92 189 146;
-    --neg: 232 120 106;
-    --warn: 233 172 78;
-    --panel: 24 32 40;
-    --panel-fg: 236 241 245;
+    --bg: 31 23 30; --surface: 44 33 43; --ink: 248 235 241; --muted: 196 170 184; --line: 70 53 68;
+    --brand: 244 143 177; --brand-fg: 44 18 32; --pos: 129 212 168; --neg: 255 150 138; --warn: 240 190 100;
+    --panel: 66 46 70; --panel-fg: 250 236 242;
     color-scheme: dark;
   }
 }
 
 html { scroll-padding-top: env(safe-area-inset-top, 0px); }
 body {
-  background: rgb(var(--bg));
+  background: radial-gradient(circle at 0 0, rgb(var(--brand) / .14), transparent 42%), radial-gradient(circle at 100% 6%, rgb(180 160 240 / .18), transparent 38%), rgb(var(--bg));
+  background-attachment: fixed;
   color: rgb(var(--ink));
   -webkit-font-smoothing: antialiased;
   font-variant-numeric: tabular-nums;

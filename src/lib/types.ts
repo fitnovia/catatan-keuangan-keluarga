@@ -1,5 +1,5 @@
 export type AccKind = "bank" | "cash" | "emas";
-export type TxType = "in" | "out" | "tf" | "mv" | "gb" | "gs";
+export type TxType = "in" | "out" | "mv2" | "tf" | "mv" | "gb" | "gs";
 
 export interface Account { name: string; kind: AccKind; ts: number }
 export interface Pocket { name: string; ts: number }
@@ -10,6 +10,7 @@ export interface Tx {
   acc?: string;
   pk?: string;
   to?: string;
+  tp?: string;
   cat?: string;
   note?: string;
   date: string;
